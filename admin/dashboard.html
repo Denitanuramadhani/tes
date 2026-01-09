@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <script>
+        const ADMIN_LIST = ["denita"];
+        const user = localStorage.getItem("username");
+
+        if (!user || !ADMIN_LIST.includes(user)) {
+            window.location.href = "../index.html";
+        }
+    </script>
+</head>
+
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="dashboard.html">Admin Panel</a>
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="user.html">Users</a></li>
+            <li class="nav-item"><a class="nav-link" href="add-user.html">Add User</a></li>
+            <li class="nav-item"><a class="nav-link" href="peers.html">Active Peers</a></li>
+            <li class="nav-item"><a class="nav-link" href="device.html">Devices</a></li>
+            <li class="nav-item"><a class="nav-link" href="monitoring.html">Monitoring</a></li>
+        </ul>
+        <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <h3>Welcome, Admin</h3>
+    <p class="text-muted">Manage WireGuard users and system status</p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <h5>Total Users</h5>
+                <h2 id="totalUsers">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <h5>Active Peers</h5>
+                <h2 id="activePeers">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <h5>Devices Active</h5>
+                <h2 id="activeDevices">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <h5>Total Traffic</h5>
+                <h2 id="totalTraffic">0 MB</h2>
+            </div>
+        </div>
+
+        <!-- ADD USER CARD -->
+        <div class="col-md-3 mt-3">
+            <a href="add-user.html" style="text-decoration:none; color:inherit;">
+                <div class="card p-3 shadow-sm text-center">
+                    <h5>Add User</h5>
+                    <span style="font-size:32px;">➕</span>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+function logout() {
+    localStorage.clear();
+    window.location.href = "../index.html";
+}
+
+function loadStats() {
+
+    apiGET("/wg/users").then(data => {
+        document.getElementById("totalUsers").innerText = data.length;
+    });
+
+    apiGET("/wg/peers").then(data => {
+        document.getElementById("activePeers").innerText = data.peers.length;
+
+        let total = 0;
+        data.peers.forEach(p => {
+            total += (parseInt(p.transfer_rx) + parseInt(p.transfer_tx)) / (1024 * 1024);
+        });
+
+        document.getElementById("totalTraffic").innerText = total.toFixed(1) + " MB";
+    });
+
+    apiGET("/myaccess").then(data => {
+        document.getElementById("activeDevices").innerText = data.devices?.length || 1;
+    });
+}
+
+loadStats();
+</script>
+
+</body>
+</html>
